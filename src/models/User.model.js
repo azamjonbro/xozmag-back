@@ -30,9 +30,16 @@ const userSchema = new Schema({
         type: String,
         trim: true,
     },
-    chat_id:{
-        type:Number,
-        required:true,
+    customerType: {
+        type: String,
+        enum: ['wholesale', 'retail'],
+        default: null,
+    },
+    location: {
+        latitude: { type: Number },
+        longitude: { type: Number },
+        address: { type: String, trim: true },
+        updatedAt: { type: Date },
     },
     role:{
         type:String,
@@ -46,6 +53,16 @@ const userSchema = new Schema({
     isApproved:{
         type:Boolean,
         default:false,
+    },
+    telegramId: {
+        type: Number,
+        unique: true,
+        sparse: true,
+        index: true,
+    },
+    telegramUsername: {
+        type: String,
+        trim: true,
     },
     cart: [{
         product: { type: Schema.Types.ObjectId, ref: 'Product', required: true },

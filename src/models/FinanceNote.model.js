@@ -27,6 +27,13 @@ const financeNoteSchema = new mongoose.Schema(
     relatedUser: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      index: true,
+    },
+    order: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Order',
+      sparse: true,
+      unique: true,
     },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,

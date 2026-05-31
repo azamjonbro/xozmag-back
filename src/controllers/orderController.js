@@ -1,5 +1,6 @@
 const Order = require('../models/Order.model');
 const OrderHistory = require('../models/OrderHistory.model');
+const { createOrderDebt } = require('../utils/userFinance');
 
 function parseJsonField(value) {
   if (!value) return undefined;
@@ -109,7 +110,7 @@ async function getAdminOrders(req, res) {
 
 async function getOrderById(req, res) {
   try {
-    const order = await Order.findById(req.params.id).populate('user', 'first_name phone chat_id role');
+    const order = await Order.findById(req.params.id).populate('user', 'first_name phone role');
     if (!order) {
       return res.status(404).json({ message: 'Buyurtma topilmadi' });
     }
@@ -132,9 +133,14 @@ async function updateOrderStatus(req, res) {
       return res.status(404).json({ message: 'Buyurtma topilmadi' });
     }
 
+    const prevStatus = order.status;
     order.status = status || order.status;
     order.history.push({ status: order.status, note: note || 'Status yangilandi', changedBy: req.user._id });
     await order.save();
+
+    if (order.status === 'delivered' && prevStatus !== 'delivered') {
+      await createOrderDebt(order, req.user._id);
+    }
 
     await OrderHistory.create({
       order: order._id,

@@ -15,11 +15,10 @@ const categorySchema = new mongoose.Schema(
       lowercase: true,
       unique: true,
     },
-    // description: {
-    //   type: String,
-    //   trim: true,
-    //   maxlength: [1000, 'Tavsif juda uzun'],
-    // },
+    image: {
+      url: { type: String, trim: true },
+      alt: { type: String, trim: true, default: 'Kategoriya rasmi' },
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -34,9 +33,8 @@ const categorySchema = new mongoose.Schema(
 
 categorySchema.index({ name: 1 });
 
-// helper to fetch products for this category
 categorySchema.methods.getProducts = function () {
-  return mongoose.model('Product').find({ category: this._id });
+  return mongoose.model('Product').find({ category: this._id, isActive: { $ne: false } });
 };
 
 module.exports = mongoose.model('Category', categorySchema);

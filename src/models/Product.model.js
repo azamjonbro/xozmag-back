@@ -8,44 +8,26 @@ const productSchema = new mongoose.Schema(
       trim: true,
       maxlength: [120, 'Mahsulot nomi 120 belgidan kam bo\'lishi kerak'],
     },
-    // slug: {
-    //   type: String,
-    //   required: [true, 'Slug kerak'],
-    //   unique: true,
-    //   lowercase: true,
-    //   trim: true,
-    // },
-    // description: {
-    //   type: String,
-    //   required: [true, 'Mahsulot tavsifi kerak'],
-    //   trim: true,
-    //   maxlength: [2000, 'Tavsif 2000 belgidan ortiq bo\'lmasligi kerak'],
-    // },
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
       required: [true, 'Kategoriya kerak'],
     },
-    brand: {
-      type: String,
-      trim: true,
-      maxlength: [60, 'Brend nomi 60 belgidan kam bo\'lishi kerak'],
-    },
-    price: {
+    costPrice: {
       type: Number,
-      required: [true, 'Narx kerak'],
+      required: [true, 'Kelish narxi kerak'],
       min: [0, 'Narx manfiy bo\'lmasligi kerak'],
     },
-    // discountPrice: {
-    //   type: Number,
-    //   min: [0, 'Chegirma narxi manfiy bo\'lmasligi kerak'],
-    //   validate: {
-    //     validator: function (value) {
-    //       return !value || value < this.price;
-    //     },
-    //     message: 'Chegirma narxi asosiy narxdan kichik bo\'lishi kerak',
-    //   },
-    // },
+    wholesalePrice: {
+      type: Number,
+      required: [true, 'Optom narx kerak'],
+      min: [0, 'Narx manfiy bo\'lmasligi kerak'],
+    },
+    retailPrice: {
+      type: Number,
+      required: [true, 'Bir dona narx kerak'],
+      min: [0, 'Narx manfiy bo\'lmasligi kerak'],
+    },
     stock: {
       type: Number,
       required: [true, 'Omborda mavjud miqdor kerak'],
@@ -71,21 +53,17 @@ const productSchema = new mongoose.Schema(
         },
       },
     ],
-    // attributes: [
-    //   {
-    //     key: {
-    //       type: String,
-    //       trim: true,
-    //     },
-    //     value: {
-    //       type: String,
-    //       trim: true,
-    //     },
-    //   },
-    // ],
     isActive: {
       type: Boolean,
       default: true,
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    deletedAt: {
+      type: Date,
     },
     meta: {
       type: Map,
@@ -100,28 +78,16 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-productSchema.index({ slug: 1 });
-productSchema.index({ name: 'text', description: 'text' });
-
-productSchema.virtual('priceAfterDiscount').get(function () {
-  if (this.discountPrice && this.discountPrice < this.price) {
-    return this.discountPrice;
-  }
-  return this.price;
-});
-
+productSchema.index({ category: 1, isActive: 1, isDeleted: 1 });
 
 productSchema.pre('validate', async function () {
   const Category = mongoose.model('Category');
-  if (!this.category) {
-    throw new Error('Kategoriya kerak');
-  }
+  if (!this.category) throw new Error('Kategoriya kerak');
   const cat = await Category.findById(this.category);
-  if (!cat) {
-    throw new Error('Kategoriya topilmadi');
-  }
-  if (!cat.isActive) {
-    throw new Error('Kategoriya faol emas');
+  if (!cat) throw new Error('Kategoriya topilmadi');
+  if (!cat.isActive) throw new Error('Kategoriya faol emas');
+  if (this.images?.length > 1) {
+    this.images = [this.images[0]];
   }
 });
 
