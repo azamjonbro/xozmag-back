@@ -11,7 +11,7 @@ function buildSlug(name) {
 function categoryImageFromFile(file) {
   if (!file) return undefined;
   return {
-    url: `/uploads/categories/${file.filename}`,
+    url: `/api/uploads/categories/${file.filename}`,
     alt: file.originalname,
   };
 }

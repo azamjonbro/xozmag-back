@@ -8,7 +8,7 @@ function buildImageUrls(files) {
   if (!arr.length) return [];
   return [
     {
-      url: `/uploads/products/${arr[0].filename}`,
+      url: `/api/uploads/products/${arr[0].filename}`,
       alt: arr[0].originalname,
     },
   ];

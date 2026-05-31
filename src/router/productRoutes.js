@@ -10,15 +10,22 @@ const {
 const authMiddleware = require('../middlewares/authMiddleware');
 const adminMiddleware = require('../middlewares/adminMiddleware');
 const optionalAuthMiddleware = require('../middlewares/optionalAuthMiddleware');
-const { uploadProductImages } = require('../middlewares/uploadMiddleware');
+const { uploadProductImages, wrapMulter } = require('../middlewares/uploadMiddleware');
 
 const router = express.Router();
 
-router.post('/', authMiddleware, adminMiddleware, uploadProductImages.fields([{ name: 'image', maxCount: 1 }, { name: 'images', maxCount: 1 }]), createProduct);
+const productUpload = wrapMulter(
+  uploadProductImages.fields([
+    { name: 'image', maxCount: 1 },
+    { name: 'images', maxCount: 1 },
+  ])
+);
+
+router.post('/', authMiddleware, adminMiddleware, productUpload, createProduct);
 router.get('/', optionalAuthMiddleware, getProducts);
 router.get('/:id', optionalAuthMiddleware, getProductById);
 router.patch('/:id/restore', authMiddleware, adminMiddleware, restoreProduct);
-router.patch('/:id', authMiddleware, adminMiddleware, uploadProductImages.fields([{ name: 'image', maxCount: 1 }, { name: 'images', maxCount: 1 }]), updateProduct);
+router.patch('/:id', authMiddleware, adminMiddleware, productUpload, updateProduct);
 router.delete('/:id', authMiddleware, adminMiddleware, deleteProduct);
 
 module.exports = router;
